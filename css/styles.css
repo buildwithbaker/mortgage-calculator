@@ -69,6 +69,8 @@
   /* Form-field edge: 4.04:1 on the white field/card, 3.73:1 on the page bg
      (WCAG 1.4.11 needs 3:1). --color-border is too faint for a control edge. */
   --color-field-border: #767F8E;
+  /* Error text: 7.4:1 on white, 6.8:1 on the page bg. */
+  --color-danger: #A3261B;
   --color-on-primary: #FFFFFF;
   --color-footer-bg:  #0F1A2E;
   --color-nav-bg:     rgba(255,255,255,.92);
@@ -124,6 +126,7 @@ html[data-theme="dark"] {
   --color-text-muted: #A2ADC2;
   --color-border:     #28324A;
   --color-field-border: #6B7894; /* 3.57:1 on the #1A2236 card, 4.07:1 on the bg */
+  --color-danger: #F2958C;
   --color-on-primary: #FFFFFF;
   --color-footer-bg:  #0B1018;
   --color-nav-bg:     rgba(15,22,38,.9);
@@ -302,13 +305,10 @@ h1 em, h2 em {
 }
 
 .nav-logo {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--color-primary);
-  letter-spacing: -.01em;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
-
-.nav-logo:hover { color: var(--color-primary-dk); }
 
 .nav-links {
   display: flex;
@@ -687,9 +687,7 @@ html[data-theme="dark"] .cta-band p { color: #FFFFFF; }
 }
 
 .footer-logo {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #FFFFFF;
+  display: inline-flex;
 }
 
 .footer-links {
@@ -964,6 +962,13 @@ html[data-theme="dark"] .cta-band p { color: #FFFFFF; }
   color: var(--color-text-muted);
 }
 
+.form-status {
+  margin-top: .75rem;
+  font-size: .9rem;
+  color: var(--color-danger);
+}
+.form-status a { color: inherit; text-decoration: underline; }
+
 .muted-note-sm {
   font-size: .8rem;
   color: var(--color-text-muted);
@@ -1191,6 +1196,7 @@ h3[id] { scroll-margin-top: 80px; }
 a:focus-visible,
 button:focus-visible,
 .nav-toggle:focus-visible,
+.nav-call:focus-visible,
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible,
 .btn-nav:focus-visible,
@@ -1524,8 +1530,13 @@ button:focus-visible,
           mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
           mask-composite: exclude;
-  animation: svcspin 9s linear infinite;
+  /* WCAG 2.2.2: the sweep runs only while a card is hovered or focused, never on its own. */
+  animation: svcspin 9s linear infinite paused;
+  opacity: 0;
+  transition: opacity .3s ease;
 }
+.svc-card:hover::before,
+.svc-card:focus-within::before { animation-play-state: running; opacity: 1; }
 @keyframes svcspin { to { --angle: 360deg; } }
 /* Stagger each card so the border sweep starts at a different position */
 .svc-card:nth-child(1)::before { animation-delay: 0s; }
@@ -1692,3 +1703,119 @@ button:focus-visible,
 .mode-switch button:focus-visible { border-radius: 999px; }
 .mode-caption { font-size: .9rem; color: var(--color-text-muted); margin: 0 0 1.75rem; max-width: 640px; }
 .mode-panel[hidden] { display: none; }
+
+/* --- 2026-10 site rethink: home page footnote under the service cards, and the
+       demo-site cards (whole card is the link) --- */
+.section-footnote {
+  margin-top: 1.75rem;
+  font-size: .95rem;
+  color: var(--color-text-muted);
+}
+a.card-demo {
+  color: inherit;
+  text-decoration: none;
+}
+a.card-demo h3 { color: var(--color-text); }
+a.card-demo p { flex: 0; color: var(--color-text-muted); }
+a.card-demo:hover { transform: translateY(-2px); box-shadow: var(--shadow-md, var(--shadow-sm)); }
+a.card-demo:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.svc-card { scroll-margin-top: 5rem; }
+/* The footer carries more links since the rethink (the maker pages moved down
+   here from the top nav), so let the row wrap instead of pushing past a phone. */
+.footer-links { flex-wrap: wrap; row-gap: .75rem; }
+/* Four demo cards: one row of four on desktop, two by two on a tablet, stacked on a phone. */
+.cards-grid-demos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 960px) { .cards-grid-demos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .cards-grid-demos { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- 2026-10-06 audit fixes --- */
+/* F-06: tool screenshots are captured at 960x600 (16:10), so show the whole shot
+   instead of a 190px strip, and give the frame a clearer edge. */
+.card-frame { border: 1px solid var(--frame-border); box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 6px 18px rgba(15,23,42,.08); }
+.card-frame .card-shot { height: auto; aspect-ratio: 16 / 10; }
+/* F-05: demo cards carry a thumbnail of the demo's home page */
+.demo-thumb { display: block; width: calc(100% + 2 * 1.75rem); max-width: none; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; margin: -1.75rem -1.75rem .25rem; border-bottom: 1px solid var(--color-border); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+/* F-01: "Say hi" stays in the sticky nav on phones instead of hiding in the menu */
+.nav-cta-mobile { display: none; }
+@media (max-width: 768px) {
+  .nav-cta-mobile { display: inline-flex; margin-left: auto; }
+  .nav-links .btn-nav { display: none; }
+}
+/* WCAG 2.5.8: footer theme toggle gets a 24px minimum target */
+.footer-links .theme-toggle-footer { min-width: 24px; min-height: 24px; }
+
+/* Offering detail pages (services/*.html) and the phone number */
+.svc-back { margin-top: 1rem; font-size: .95rem; }
+.svc-back a::before { content: "\2190\00a0"; }
+.svc-more { margin-top: auto; padding-top: 1rem; font-weight: 600; }
+.svc-more a::after { content: "\00a0\2192"; }
+.cta-call { margin-top: 1.25rem; font-size: .95rem; }
+.hero-call { margin-top: .75rem; font-size: 1rem; }
+.cta-call a { color: inherit; text-decoration: underline; }
+.footer-copy a { color: inherit; text-decoration: underline; white-space: nowrap; }
+.prose ol,
+.prose ul { padding-left: 1.4rem; margin-bottom: 1rem; }
+.prose ol li,
+.prose ul li { margin-bottom: .4rem; }
+.prose h3 { margin-top: 1.5rem; margin-bottom: .35rem; font-size: 1.05rem; }
+
+/* Header tap-to-call: its own element in .nav-inner, outside the collapsing .nav-links,
+   so the number shows without opening the menu at every width. */
+.nav-call {
+  margin-left: auto;
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--color-neutral);
+  white-space: nowrap;
+  transition: color .15s;
+}
+.nav-call:hover { color: var(--color-primary); }
+@media (max-width: 768px) {
+  .nav-call { font-size: .85rem; }
+  .nav-cta-mobile { margin-left: 0; }
+}
+/* Phone widths: logo, number, "Say hi" and menu toggle share one 64px row at 360px. */
+@media (max-width: 480px) {
+  .nav-inner { gap: .4rem; }
+  .nav-logo { font-size: .9rem; white-space: nowrap; }
+  .nav-call { font-size: .8rem; }
+  .nav-cta-mobile { padding: .35rem .7rem; }
+  .nav-toggle { padding: .25rem; }
+}
+
+/* Under 350px the number matters more than the pill: "Say hi" leaves the header row
+   and returns inside the opened menu so the contact page stays reachable. */
+@media (max-width: 349px) {
+  .nav-cta-mobile { display: none; }
+  .nav-links .btn-nav { display: inline-block; }
+}
+
+/* Site logo: the business card's "Build | with Baker" lockup (card F2), inline SVG.
+   Inline, not an <img> or a <use> sprite, because the two colours have to follow
+   the theme, and page CSS cannot reach inside an <img> or a <use> shadow tree.
+   The CSP is style-src 'self', so colours come from these rules, never style="".
+   --lk-fg paints the outline, the solid left block and "with Baker";
+   --lk-ko paints "Build", knocked out of the block.
+   Light header: card colours inverted (indigo on the light bar).
+   Dark header and the footer (dark in both themes): the card's own colours. */
+.logo-lockup { display: block; height: auto; aspect-ratio: 441.6 / 76; }
+.logo-lockup .lk-line { stroke: var(--lk-fg); }
+.logo-lockup .lk-fill { fill: var(--lk-fg); }
+.logo-lockup .lk-ko { fill: var(--lk-ko); }
+.nav-logo .logo-lockup { width: 186px; --lk-fg: #2B4A8B; --lk-ko: #FFFFFF; }
+.nav-logo:hover .logo-lockup { --lk-fg: #243F76; }
+html[data-theme="dark"] .nav-logo .logo-lockup,
+.footer-logo .logo-lockup { --lk-fg: #FFFFFF; --lk-ko: #2B4A8B; }
+.footer-logo .logo-lockup { width: 163px; }
+@media (max-width: 768px) {
+  .nav-logo .logo-lockup { width: 163px; }
+}
+/* Phones: the logo shares the 64px row with the number, "Say hi" and the toggle,
+   so it gives up width as the screen narrows (102px at 350, 163px from 411). */
+@media (max-width: 480px) {
+  .nav-logo .logo-lockup { width: clamp(100px, calc(100vw - 248px), 163px); }
+}
+/* Under 350px "Say hi" leaves the row, so the logo gets room back. */
+@media (max-width: 349px) {
+  .nav-logo .logo-lockup { width: 136px; }
+}
