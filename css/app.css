@@ -90,3 +90,18 @@ body.has-peek .app-toast {
     display: none !important;
   }
 }
+
+/* Upstream styles.css now styles .nav-logo / .footer-logo for the parent site's
+   inline-SVG lockup. This app still uses text logos, so restore their text styling. */
+.nav-logo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: -.01em;
+}
+.nav-logo:hover { color: var(--color-primary-dk); }
+.footer-logo {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
